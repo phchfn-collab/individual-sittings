@@ -1,0 +1,19 @@
+{
+  "name": "Individual Sittings Form",
+  "short_name": "Sittings",
+  "description": "Individual Sittings entry form for Kukatpally Sub Centres preceptors.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f0ebf8",
+  "theme_color": "#5e35b1",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
