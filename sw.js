@@ -1,9 +1,10 @@
-const CACHE_NAME = "sittings-pwa-v1";
+const CACHE_NAME = "sittings-pwa-v2";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./manifest.json",
-  "./icon.svg"
+  "./icon-192.png",
+  "./icon-512.png"
 ];
 
 self.addEventListener("install", (event) => {
@@ -28,15 +29,8 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
-
-  // Only cache same-origin app shell files; let Google Forms pass straight to network
-  if (url.origin !== self.location.origin) {
-    return;
-  }
-
+  if (url.origin !== self.location.origin) return;
   event.respondWith(
-    caches.match(event.request).then((cached) => {
-      return cached || fetch(event.request);
-    })
+    caches.match(event.request).then((cached) => cached || fetch(event.request))
   );
 });
