@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Individual Sittings</title>
+
+  <!-- PWA Metadata -->
+  <meta name="theme-color" content="#5e35b1" />
+  <meta name="description" content="Individual Sittings Form for Kukatpally Sub Centres" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+
+  <!-- iOS Standalone Support -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Sittings" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+
+  <style>
+    :root {
+      --primary: #5e35b1;
+      --primary-dark: #4527a0;
+      --bg: #f0ebf8;
+      --surface: #ffffff;
+      --text: #202124;
+      --muted: #5f6368;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow: hidden;
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      height: 100dvh;
+      width: 100%;
+    }
+
+    header {
+      background: var(--primary);
+      color: #ffffff;
+      padding: calc(10px + env(safe-area-inset-top)) 14px 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
+      z-index: 10;
+      flex-shrink: 0;
+    }
+
+    .title-group h1 {
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 1.2;
+    }
+
+    .title-group p {
+      font-size: 11px;
+      opacity: 0.85;
+      margin-top: 2px;
+    }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 7px 11px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      text-decoration: none;
+      transition: background 0.15s ease;
+    }
+
+    .btn-install {
+      background: #ffffff;
+      color: var(--primary);
+      display: none;
+    }
+
+    .btn-install:active {
+      background: #ede7f6;
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+    }
+
+    .btn-ghost:active {
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    .ios-banner {
+      display: none;
+      background: #ede7f6;
+      color: #311b92;
+      padding: 10px 14px;
+      font-size: 13px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid #d1c4e9;
+      flex-shrink: 0;
+    }
+
+    .ios-banner button {
+      background: transparent;
+      border: none;
+      color: #311b92;
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+      padding: 2px 6px;
+    }
+
+    main {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      background: var(--bg);
+      overflow: hidden;
+    }
+
+    iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+      background: var(--bg);
+    }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      background: var(--bg);
+      z-index: 5;
+      gap: 12px;
+    }
+
+    .overlay.hidden {
+      display: none;
+    }
+
+    .spinner {
+      width: 34px;
+      height: 34px;
+      border: 3px solid #d1c4e9;
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      padding: 10px 18px;
+    }
+
+    .helper-link {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .helper-link a {
+      color: var(--primary);
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header>
+      <div class="title-group">
+        <h1>Individual Sittings</h1>
+        <p>Kukatpally Sub Centres</p>
+      </div>
+      <div class="actions">
+        <button id="installBtn" class="btn btn-install" type="button">Install</button>
+        <button id="reloadBtn" class="btn btn-ghost" type="button" title="Reload form">↻ Reset</button>
+      </div>
+    </header>
+
+    <!-- Shown only on iPhone/iPad Safari when not yet installed -->
+    <div id="iosBanner" class="ios-banner">
+      <span>Install app: tap <strong>Share</strong> then <strong>Add to Home Screen</strong>.</span>
+      <button id="closeIosBanner" type="button" aria-label="Dismiss">&times;</button>
+    </div>
+
+    <main>
+      <div id="loadingOverlay" class="overlay">
+        <div class="spinner"></div>
+        <p>Loading form…</p>
+        <p class="helper-link">
+          Taking too long or sign-in needed?
+          <a id="externalLink" href="#" target="_blank" rel="noopener">Open in browser</a>
+        </p>
+      </div>
+
+      <div id="offlineOverlay" class="overlay hidden">
+        <h2>You are offline</h2>
+        <p style="color: var(--muted); max-width: 280px;">
+          Connect to the internet to load and submit the Individual Sittings form.
+        </p>
+        <button id="retryBtn" class="btn btn-primary" type="button">Try Again</button>
+      </div>
+
+      <iframe
+        id="formFrame"
+        title="Individual Sittings Form"
+        loading="eager"
+        allow="clipboard-write"
+      ></iframe>
+    </main>
+  </div>
+
+  <script>
+    // Replace with your "Copy responder link" URL + ?embedded=true if you prefer the /d/e/ link
+    const BASE_FORM_URL =
+      "https://docs.google.com/forms/d/1jKPAUB4O6TGIvRCqkwccqiDZIh6-bKKj8pzQa6WjetA/viewform";
+    const EMBED_URL = BASE_FORM_URL + "?embedded=true";
+
+    const formFrame = document.getElementById("formFrame");
+    const loadingOverlay = document.getElementById("loadingOverlay");
+    const offlineOverlay = document.getElementById("offlineOverlay");
+    const installBtn = document.getElementById("installBtn");
+    const reloadBtn = document.getElementById("reloadBtn");
+    const retryBtn = document.getElementById("retryBtn");
+    const externalLink = document.getElementById("externalLink");
+    const iosBanner = document.getElementById("iosBanner");
+    const closeIosBanner = document.getElementById("closeIosBanner");
+
+    externalLink.href = BASE_FORM_URL;
+
+    function loadForm() {
+      if (!navigator.onLine) {
+        loadingOverlay.classList.add("hidden");
+        offlineOverlay.classList.remove("hidden");
+        return;
+      }
+      offlineOverlay.classList.add("hidden");
+      loadingOverlay.classList.remove("hidden");
+      formFrame.src = EMBED_URL;
+    }
+
+    formFrame.addEventListener("load", () => {
+      if (navigator.onLine) {
+        loadingOverlay.classList.add("hidden");
+      }
+    });
+
+    reloadBtn.addEventListener("click", loadForm);
+    retryBtn.addEventListener("click", loadForm);
+
+    window.addEventListener("online", loadForm);
+    window.addEventListener("offline", () => {
+      loadingOverlay.classList.add("hidden");
+      offlineOverlay.classList.remove("hidden");
+    });
+
+    // Android / Chrome PWA install prompt
+    let deferredPrompt = null;
+    window.addEventListener("beforeinstallprompt", (event) => {
+      event.preventDefault();
+      deferredPrompt = event;
+      installBtn.style.display = "inline-flex";
+    });
+
+    installBtn.addEventListener("click", async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      const choice = await deferredPrompt.userChoice;
+      if (choice.outcome === "accepted") {
+        installBtn.style.display = "none";
+      }
+      deferredPrompt = null;
+    });
+
+    window.addEventListener("appinstalled", () => {
+      installBtn.style.display = "none";
+      deferredPrompt = null;
+    });
+
+    // iOS Safari install hint
+    const isIos = /iphone|ipad|ipod/i.test(window.navigator.userAgent);
+    const isStandalone =
+      window.matchMedia("(display-mode: standalone)").matches ||
+      window.navigator.standalone === true;
+
+    if (isIos && !isStandalone && !localStorage.getItem("iosBannerDismissed")) {
+      iosBanner.style.display = "flex";
+    }
+
+    closeIosBanner.addEventListener("click", () => {
+      iosBanner.style.display = "none";
+      localStorage.setItem("iosBannerDismissed", "1");
+    });
+
+    // Register Service Worker
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch((err) => {
+          console.error("Service Worker registration failed:", err);
+        });
+      });
+    }
+
+    // Initial load
+    loadForm();
+  </script>
+</body>
+</html>
